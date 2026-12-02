@@ -13,59 +13,62 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
-const inputDir = process.env.MAKEFUN_INPUT_DIR || "/input";
-const outputDir = "/output";
+// Resolve the input directory the way the kit allows: MAKEFUN_INPUT_DIR
+// first, then /input. Output always goes under /output.
+const INPUT_DIR = process.env.MAKEFUN_INPUT_DIR || "/input";
+const OUTPUT_DIR = "/output";
 
-function readInput(): string {
-  const candidates = ["complaint.txt", "input.txt", "message.txt"];
-  for (const name of candidates) {
-    const p = join(inputDir, name);
-    if (existsSync(p)) return readFileSync(p, "utf8");
-  }
-  return "";
-}
-
-const VOCAB: Record<string, string> = {
-  thirsty: "I am thirsty.",
-  dry: "I am thirsty.",
-  droopy: "I am droopy and tired.",
-  drooping: "I am droopy and tired.",
-  tired: "I am droopy and tired.",
-  wilt: "I am wilting.",
-  wilting: "I am wilting.",
-  sun: "I want more sun.",
-  light: "I want more sun.",
-  shade: "I want some shade.",
-  dark: "I want some shade.",
-  cold: "It is too cold here.",
-  hot: "It is too hot here.",
-  wet: "My roots are drowning.",
-  waterlogged: "My roots are drowning.",
-  soggy: "My roots are drowning.",
-  bugs: "There are bugs on me.",
-  pests: "There are bugs on me.",
-  cramped: "I need a bigger pot.",
-  pot: "I need a bigger pot.",
-  lonely: "Nobody talks to me.",
-  ignored: "Nobody talks to me.",
-  "i-love-you": "Thank you for noticing me.",
-  happy: "I am happy.",
-  content: "I am happy.",
+// The plant's fixed complaint vocabulary. Kept tiny and ordered so the
+// mapping is stable: the same complaint always yields the same line.
+const COMPLAINTS: Record<string, string> = {
+  thirsty: "I am thirsty; a drink would be lovely.",
+  hungry: "I am hungry; feed me, please.",
+  light: "I want more light; move me near a window.",
+  cold: "It is too cold; keep me warm.",
+  hot: "It is too hot; shade me, please.",
+  crowded: "I need room; give me a bigger pot.",
+  lonely: "Talk to me; I get lonely.",
+  dirty: "Wipe my leaves; dust blocks my sun.",
+  droopy: "I am drooping; water me soon.",
+  "root-bound": "My roots are cramped; repot me.",
 };
 
-function pickComplaint(raw: string): string {
-  const text = raw.trim().toLowerCase();
-  if (!text) return "I am a houseplant and I have a complaint.";
-  for (const key of Object.keys(VOCAB)) {
-    if (text.includes(key)) return VOCAB[key];
+// Read the plant's complaint from the input file. The file is expected
+// to hold a single complaint word (one of the keys above). If the file
+// is missing or unreadable we fall back to a neutral default so the
+// run still completes deterministically.
+function readComplaint(): string {
+  const candidates = [join(INPUT_DIR, "complaint.txt"), join(INPUT_DIR, "input.txt")];
+  for (const file of candidates) {
+    if (existsSync(file)) {
+      try {
+        const raw = readFileSync(file, "utf8").trim();
+        if (raw) return raw.split(/\r?\n/)[0].trim().toLowerCase();
+      } catch {
+        // fall through to the next candidate
+      }
+    }
   }
-  return "I am a houseplant and I have a complaint.";
+  return "droopy";
+}
+
+// Turn a complaint word into exactly one line of plant speech. Unknown
+// words are echoed back as a gentle, deterministic complaint so the
+// output is always a single line.
+function complaintToLine(complaint: string): string {
+  const known = COMPLAINTS[complaint];
+  if (known) return known;
+  return `I do not like ${complaint}; please help me.`;
 }
 
 function main(): void {
-  const complaint = pickComplaint(readInput());
-  mkdirSync(outputDir, { recursive: true });
-  writeFileSync(join(outputDir, "complaint.txt"), complaint + "\n", "utf8");
+  const complaint = readComplaint();
+  const line = complaintToLine(complaint);
+
+  // Write the single line to /output/complaint.txt. mkdirSync with
+  // recursive keeps the run safe when /output does not exist yet.
+  mkdirSync(OUTPUT_DIR, { recursive: true });
+  writeFileSync(join(OUTPUT_DIR, "complaint.txt"), line + "\n", "utf8");
 }
 
 main();
