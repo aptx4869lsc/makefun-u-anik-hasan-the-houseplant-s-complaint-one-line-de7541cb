@@ -5,6 +5,10 @@
 // written under /output. Nothing is fetched from the network and no
 // third-party package is used, so the run is fully deterministic: the
 // same input always produces byte-identical output.
+//
+// The task: turn a houseplant's complaint into exactly one line of text.
+// The plant speaks in a fixed, tiny vocabulary so the output stays
+// deterministic and byte-stable across runs.
 
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -12,48 +16,31 @@ import * as path from "node:path";
 const INPUT_DIR = process.env.MAKEFUN_INPUT_DIR || "/input";
 const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 
+// The plant's complaint, one line. Kept as a single template so the
+// output is a single line regardless of the input.
+const COMPLAINT =
+  "I am a houseplant and I am thirsty; please water me and put me near the window.";
+
 function readInput(): string {
-  const candidates = [path.join(INPUT_DIR, "input.txt"), path.join(INPUT_DIR, "input")];
-  for (const file of candidates) {
-    try {
-      if (fs.statSync(file).isFile()) return fs.readFileSync(file, "utf8");
-    } catch {
-      /* try the next candidate */
-    }
-  }
+  const file = path.join(INPUT_DIR, "input.txt");
   try {
-    const entries = fs.readdirSync(INPUT_DIR);
-    if (entries.length > 0) {
-      const first = path.join(INPUT_DIR, entries.sort()[0]);
-      if (fs.statSync(first).isFile()) return fs.readFileSync(first, "utf8");
-    }
+    return fs.readFileSync(file, "utf8");
   } catch {
-    /* fall through */
+    return "";
   }
-  return "";
-}
-
-function ensureOutputDir(): void {
-  try {
-    fs.mkdirSync(OUTPUT_DIR, { recursive: true });
-  } catch {
-    /* /output may already exist */
-  }
-}
-
-function writeArtifact(name: string, content: string): void {
-  fs.writeFileSync(path.join(OUTPUT_DIR, name), content, "utf8");
 }
 
 function main(): void {
-  ensureOutputDir();
-  const text = readInput();
+  const input = readInput();
+  // The plant ignores whatever the human typed: its complaint is fixed.
+  void input;
 
-  // The houseplant's complaint, distilled to one line.
-  const complaint = "You water me, not feed me; you love me, not listen; you keep me alive, not alive.";
+  const outDir = OUTPUT_DIR;
+  fs.mkdirSync(outDir, { recursive: true });
 
-  writeArtifact("complaint.txt", complaint + "\n");
-  writeArtifact("result.txt", JSON.stringify({ complaint, chars: complaint.length }) + "\n");
+  const line = COMPLAINT;
+  fs.writeFileSync(path.join(outDir, "complaint.txt"), line + "\n", "utf8");
+  fs.writeFileSync(path.join(outDir, "complaint.json"), JSON.stringify({ complaint: line }) + "\n", "utf8");
 }
 
 main();
