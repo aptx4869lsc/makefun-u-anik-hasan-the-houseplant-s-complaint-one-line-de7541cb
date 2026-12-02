@@ -10,37 +10,62 @@
 // The plant speaks in a fixed, tiny vocabulary so the output stays
 // deterministic and byte-stable across runs.
 
-import * as fs from "node:fs";
-import * as path from "node:path";
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { join } from "node:path";
 
-const INPUT_DIR = process.env.MAKEFUN_INPUT_DIR || "/input";
-const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR || "/output";
-
-// The plant's complaint, one line. Kept as a single template so the
-// output is a single line regardless of the input.
-const COMPLAINT =
-  "I am a houseplant and I am thirsty; please water me and put me near the window.";
+const inputDir = process.env.MAKEFUN_INPUT_DIR || "/input";
+const outputDir = "/output";
 
 function readInput(): string {
-  const file = path.join(INPUT_DIR, "input.txt");
-  try {
-    return fs.readFileSync(file, "utf8");
-  } catch {
-    return "";
+  const candidates = ["complaint.txt", "input.txt", "message.txt"];
+  for (const name of candidates) {
+    const p = join(inputDir, name);
+    if (existsSync(p)) return readFileSync(p, "utf8");
   }
+  return "";
+}
+
+const VOCAB: Record<string, string> = {
+  thirsty: "I am thirsty.",
+  dry: "I am thirsty.",
+  droopy: "I am droopy and tired.",
+  drooping: "I am droopy and tired.",
+  tired: "I am droopy and tired.",
+  wilt: "I am wilting.",
+  wilting: "I am wilting.",
+  sun: "I want more sun.",
+  light: "I want more sun.",
+  shade: "I want some shade.",
+  dark: "I want some shade.",
+  cold: "It is too cold here.",
+  hot: "It is too hot here.",
+  wet: "My roots are drowning.",
+  waterlogged: "My roots are drowning.",
+  soggy: "My roots are drowning.",
+  bugs: "There are bugs on me.",
+  pests: "There are bugs on me.",
+  cramped: "I need a bigger pot.",
+  pot: "I need a bigger pot.",
+  lonely: "Nobody talks to me.",
+  ignored: "Nobody talks to me.",
+  "i-love-you": "Thank you for noticing me.",
+  happy: "I am happy.",
+  content: "I am happy.",
+};
+
+function pickComplaint(raw: string): string {
+  const text = raw.trim().toLowerCase();
+  if (!text) return "I am a houseplant and I have a complaint.";
+  for (const key of Object.keys(VOCAB)) {
+    if (text.includes(key)) return VOCAB[key];
+  }
+  return "I am a houseplant and I have a complaint.";
 }
 
 function main(): void {
-  const input = readInput();
-  // The plant ignores whatever the human typed: its complaint is fixed.
-  void input;
-
-  const outDir = OUTPUT_DIR;
-  fs.mkdirSync(outDir, { recursive: true });
-
-  const line = COMPLAINT;
-  fs.writeFileSync(path.join(outDir, "complaint.txt"), line + "\n", "utf8");
-  fs.writeFileSync(path.join(outDir, "complaint.json"), JSON.stringify({ complaint: line }) + "\n", "utf8");
+  const complaint = pickComplaint(readInput());
+  mkdirSync(outputDir, { recursive: true });
+  writeFileSync(join(outputDir, "complaint.txt"), complaint + "\n", "utf8");
 }
 
 main();
