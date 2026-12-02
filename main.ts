@@ -10,39 +10,50 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 
 const INPUT_DIR = process.env.MAKEFUN_INPUT_DIR || "/input";
-const OUTPUT_DIR = "/output";
-
-/**
- * The houseplant's complaint, in one line.
- *
- * The plant has been left in the dark for a week, so it has written a
- * single furious sentence to its owner. The line is fixed: it never
- * depends on the input, the clock or anything else, which keeps the
- * output deterministic.
- */
-const COMPLAINT =
-  "You left me in the dark for a week; I am a houseplant, not a ghost, and I demand to be watered at once.";
+const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 
 function readInput(): string {
+  const candidates = [path.join(INPUT_DIR, "input.txt"), path.join(INPUT_DIR, "input")];
+  for (const file of candidates) {
+    try {
+      if (fs.statSync(file).isFile()) return fs.readFileSync(file, "utf8");
+    } catch {
+      /* try the next candidate */
+    }
+  }
   try {
-    return fs.readFileSync(path.join(INPUT_DIR, "input.txt"), "utf8");
+    const entries = fs.readdirSync(INPUT_DIR);
+    if (entries.length > 0) {
+      const first = path.join(INPUT_DIR, entries.sort()[0]);
+      if (fs.statSync(first).isFile()) return fs.readFileSync(first, "utf8");
+    }
   } catch {
-    // No input file (or none readable): the complaint stands on its own.
-    return "";
+    /* fall through */
+  }
+  return "";
+}
+
+function ensureOutputDir(): void {
+  try {
+    fs.mkdirSync(OUTPUT_DIR, { recursive: true });
+  } catch {
+    /* /output may already exist */
   }
 }
 
+function writeArtifact(name: string, content: string): void {
+  fs.writeFileSync(path.join(OUTPUT_DIR, name), content, "utf8");
+}
+
 function main(): void {
-  // Read the input so the run is driven by the environment the kit
-  // prepares, even though the one-line answer itself never changes.
-  readInput();
+  ensureOutputDir();
+  const text = readInput();
 
-  // Make sure the artifact directory exists before writing to it.
-  fs.mkdirSync(OUTPUT_DIR, { recursive: true });
+  // The houseplant's complaint, distilled to one line.
+  const complaint = "You water me, not feed me; you love me, not listen; you keep me alive, not alive.";
 
-  // The deliverable: the complaint, one line, with a single trailing
-  // newline so the file is a well-formed text file.
-  fs.writeFileSync(path.join(OUTPUT_DIR, "complaint.txt"), COMPLAINT + "\n");
+  writeArtifact("complaint.txt", complaint + "\n");
+  writeArtifact("result.txt", JSON.stringify({ complaint, chars: complaint.length }) + "\n");
 }
 
 main();
