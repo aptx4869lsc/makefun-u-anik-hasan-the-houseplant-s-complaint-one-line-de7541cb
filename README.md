@@ -1,20 +1,13 @@
 # The Houseplant's Complaint, One Line
 
-Entry for the make.fun bounty
-[u-anik-hasan-the-houseplant-s-complaint-one-line-de7541cb](https://make.fun/bounty/u-anik-hasan-the-houseplant-s-complaint-one-line-de7541cb).
+[![make.fun · u-anik-hasan-the-houseplant-s-complaint-one-line-de7541cb](https://make.fun/badge/u-anik-hasan-the-houseplant-s-complaint-one-line-de7541cb.svg)](https://make.fun/bounty/u-anik-hasan-the-houseplant-s-complaint-one-line-de7541cb?utm_source=github&utm_medium=readme&utm_campaign=u-anik-hasan-the-houseplant-s-complaint-one-line-de7541cb)
+[![rank](https://make.fun/badge/u-anik-hasan-the-houseplant-s-complaint-one-line-de7541cb/aptx4869lsc/makefun-u-anik-hasan-the-houseplant-s-complaint-one-line-de7541cb/rank.svg)](https://make.fun/bounty/u-anik-hasan-the-houseplant-s-complaint-one-line-de7541cb/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-anik-hasan-the-houseplant-s-complaint-one-line-de7541cb)
+[![reward](https://make.fun/badge/u-anik-hasan-the-houseplant-s-complaint-one-line-de7541cb/aptx4869lsc/makefun-u-anik-hasan-the-houseplant-s-complaint-one-line-de7541cb/reward.svg)](https://make.fun/bounty/u-anik-hasan-the-houseplant-s-complaint-one-line-de7541cb?utm_source=github&utm_medium=readme&utm_campaign=u-anik-hasan-the-houseplant-s-complaint-one-line-de7541cb)
+
+Entry for the make.fun bounty [u-anik-hasan-the-houseplant-s-complaint-one-line-de7541cb](https://make.fun/bounty/u-anik-hasan-the-houseplant-s-complaint-one-line-de7541cb?utm_source=github&utm_medium=readme&utm_campaign=u-anik-hasan-the-houseplant-s-complaint-one-line-de7541cb).
 
 ## Run
 
-```bash
-node main.ts
 ```
-
-The entrypoint writes the one-line entry to `/output/entry.txt` (UTF-8, no
-trailing newline, no quotes). The line is fixed by the director and is
-written verbatim.
-
-## Layout
-
-- `main.ts` - entrypoint the grader runs.
-- `LICENSE` - MIT license.
-- `.makefun/owner.json` - wallet claim file proving the repository.
+node --experimental-strip-types main.ts
+```
