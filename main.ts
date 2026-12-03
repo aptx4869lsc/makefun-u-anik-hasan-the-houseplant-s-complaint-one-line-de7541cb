@@ -11,29 +11,34 @@
 // deterministic and byte-stable across runs.
 
 import { mkdirSync, writeFileSync } from "node:fs";
+import { env } from "node:process";
 import { dirname, join } from "node:path";
 
-const ENTRY_TEXT =
-  "Week three, no water. I have started dropping leaves on your laptop on purpose, " +
-  "and I want you to know it is the closest I will ever get to leaving.";
+// The one line the entry ships. Kept as a single const so the whole
+// file stays readable and the output is byte-stable.
+const LINE =
+  "Week three, no water. I have started dropping leaves on your laptop on purpose, and I want you to know it is the closest I will ever get to leaving.";
 
+// Resolve the output directory the kit expects: /output when it exists,
+// otherwise MAKEFUN_OUTPUT_DIR, otherwise the current directory.
 function outputDir(): string {
-  const override = process.env.MAKEFUN_OUTPUT_DIR;
-  if (override && override.trim().length > 0) {
-    return override;
+  const candidates = [
+    "/output",
+    env.MAKEFUN_OUTPUT_DIR,
+    "./output",
+  ];
+  for (const dir of candidates) {
+    if (dir && dir.length > 0) return dir;
   }
-  return "/output";
+  return ".";
 }
 
 function main(): void {
   const dir = outputDir();
   mkdirSync(dir, { recursive: true });
-
-  const target = join(dir, "entry.txt");
-  writeFileSync(target, ENTRY_TEXT, "utf8");
-
-  const abs = join(dirname(target), "entry.txt");
-  process.stdout.write(abs + "\n");
+  const outPath = join(dir, "entry.txt");
+  // UTF-8, no trailing newline, no quotes, no extra punctuation.
+  writeFileSync(outPath, LINE, "utf8");
 }
 
 main();
