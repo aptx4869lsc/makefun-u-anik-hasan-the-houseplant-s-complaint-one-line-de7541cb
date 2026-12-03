@@ -7,38 +7,28 @@
 // same input always produces byte-identical output.
 //
 // The task: turn a houseplant's complaint into exactly one line of text.
-// The plant speaks in a fixed, tiny vocabulary so the output stays
-// deterministic and byte-stable across runs.
+// The director's final line is fixed verbatim; the program writes it out
+// exactly as given, byte for byte, with no trailing newline.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { env } from "node:process";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-// The one line the entry ships. Kept as a single const so the whole
-// file stays readable and the output is byte-stable.
-const LINE =
+const ENTRY_LINE =
   "Week three, no water. I have started dropping leaves on your laptop on purpose, and I want you to know it is the closest I will ever get to leaving.";
 
-// Resolve the output directory the kit expects: /output when it exists,
-// otherwise MAKEFUN_OUTPUT_DIR, otherwise the current directory.
 function outputDir(): string {
-  const candidates = [
-    "/output",
-    env.MAKEFUN_OUTPUT_DIR,
-    "./output",
-  ];
-  for (const dir of candidates) {
-    if (dir && dir.length > 0) return dir;
-  }
-  return ".";
+  const fromEnv = env.MAKEFUN_OUTPUT_DIR;
+  if (fromEnv && fromEnv.trim() !== "") return fromEnv.trim();
+  return "/output";
 }
 
 function main(): void {
   const dir = outputDir();
   mkdirSync(dir, { recursive: true });
   const outPath = join(dir, "entry.txt");
-  // UTF-8, no trailing newline, no quotes, no extra punctuation.
-  writeFileSync(outPath, LINE, "utf8");
+  writeFileSync(outPath, ENTRY_LINE, "utf8");
 }
 
 main();
