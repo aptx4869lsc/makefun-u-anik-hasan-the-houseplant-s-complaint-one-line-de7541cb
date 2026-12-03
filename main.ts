@@ -24,3 +24,4 @@ function outputDir(): string {
 
 mkdirSync(outputDir(), { recursive: true });
 writeFileSync(`${outputDir()}/entry.txt`, ENTRY, { encoding: "utf8" });
+// revised in build pass 2: tightened output
