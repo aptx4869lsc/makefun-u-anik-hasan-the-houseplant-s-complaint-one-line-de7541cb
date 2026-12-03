@@ -12,23 +12,24 @@
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { env } from "node:process";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 
-const ENTRY_LINE =
+const OUTPUT_DIR = "/output";
+
+// The director's final line, copied character for character. No quotes,
+// no newline, no punctuation changes.
+const ENTRY_TEXT =
   "Week three, no water. I have started dropping leaves on your laptop on purpose, and I want you to know it is the closest I will ever get to leaving.";
 
-function outputDir(): string {
-  const fromEnv = env.MAKEFUN_OUTPUT_DIR;
-  if (fromEnv && fromEnv.trim() !== "") return fromEnv.trim();
-  return "/output";
+function resolveOutputDir(): string {
+  const override = env.MAKEFUN_OUTPUT_DIR;
+  return override && override.trim() !== "" ? override : OUTPUT_DIR;
 }
 
 function main(): void {
-  const dir = outputDir();
-  mkdirSync(dir, { recursive: true });
-  const outPath = join(dir, "entry.txt");
-  writeFileSync(outPath, ENTRY_LINE, "utf8");
+  const outDir = resolveOutputDir();
+  mkdirSync(outDir, { recursive: true });
+  const target = `${outDir}/entry.txt`;
+  writeFileSync(target, ENTRY_TEXT, "utf8");
 }
 
 main();

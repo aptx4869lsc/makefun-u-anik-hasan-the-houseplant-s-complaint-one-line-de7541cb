@@ -10,5 +10,5 @@ node main.ts
 ```
 
 The entrypoint writes the one-line entry to `/output/entry.txt` (UTF-8, no
-quotes, no trailing newline). It reads no input and touches no network, so
-the output is byte-identical on every run.
+trailing newline). It reads no input and touches no network, so the output is
+byte-identical on every run.
