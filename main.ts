@@ -13,23 +13,14 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { env } from "node:process";
 
-const OUTPUT_DIR = "/output";
-
-// The director's final line, copied character for character. No quotes,
-// no newline, no punctuation changes.
-const ENTRY_TEXT =
+const ENTRY: string =
   "Week three, no water. I have started dropping leaves on your laptop on purpose, and I want you to know it is the closest I will ever get to leaving.";
 
-function resolveOutputDir(): string {
-  const override = env.MAKEFUN_OUTPUT_DIR;
-  return override && override.trim() !== "" ? override : OUTPUT_DIR;
+function outputDir(): string {
+  const fromEnv = env.MAKEFUN_OUTPUT_DIR;
+  if (fromEnv && fromEnv.trim().length > 0) return fromEnv;
+  return "/output";
 }
 
-function main(): void {
-  const outDir = resolveOutputDir();
-  mkdirSync(outDir, { recursive: true });
-  const target = `${outDir}/entry.txt`;
-  writeFileSync(target, ENTRY_TEXT, "utf8");
-}
-
-main();
+mkdirSync(outputDir(), { recursive: true });
+writeFileSync(`${outputDir()}/entry.txt`, ENTRY, { encoding: "utf8" });
